@@ -25,6 +25,10 @@ public class GestorTurnos {
 		Objects.requireNonNull(servicio, "El servicio es obligatorio");
 		Objects.requireNonNull(fechaInicio, "La fecha es obligatoria");
 		
+		if (fechaInicio.isBefore(LocalDateTime.now())) {
+			throw new IllegalArgumentException("No se puede reservar un turno en el pasado");
+		}
+		
 		LocalDateTime fechaFin = fechaInicio.plus(servicio.getDuracion());
 		
 		if(!profesional.dentroDelHorario(fechaInicio, fechaFin)) {

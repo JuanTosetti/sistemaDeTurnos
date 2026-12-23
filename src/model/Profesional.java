@@ -70,10 +70,9 @@ public class Profesional extends Persona{
 				
 		return this.getHorarios().stream()
 				.filter(h -> h.getDiaDeLaSemana() == dia)
-				.anyMatch(h -> !horaInicio.isBefore(h.getHoraDeInicio()) &&
-						!horaInicio.isAfter(h.getHoraDeCierre()) &&
-						horaFin.isAfter(h.getHoraDeInicio()) &&
-						horaFin.isAfter(h.getHoraDeCierre()));
+				.anyMatch(h ->
+						!horaInicio.isBefore(h.getHoraDeInicio())
+								&& !horaFin.isAfter(h.getHoraDeCierre()));
 	}
 
 	
