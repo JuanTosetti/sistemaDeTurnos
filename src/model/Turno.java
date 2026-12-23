@@ -1,5 +1,6 @@
 package model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -120,4 +121,14 @@ public class Turno {
 	    		throw new IllegalStateException("Fecha invalida"); 
 	    	}
 	    }
+	    
+	    public boolean esDeFecha(LocalDate fecha) {
+	    	return fechaInicio.toLocalDate().equals(fecha);
+	    }
+	    
+	    public boolean turnoActivo() {
+	    	return this.getEstado() == EstadoTurno.CONFIRMADO || this.getEstado() == EstadoTurno.PENDIENTE;
+	    }
+	    
+	    
 }

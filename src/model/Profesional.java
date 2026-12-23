@@ -1,6 +1,8 @@
 package model;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,5 +61,20 @@ public class Profesional extends Persona{
 						nuevoInicio, 
 						nuevoFin));
 	}
+	
+	public boolean dentroDelHorario(LocalDateTime nuevoInicio, LocalDateTime nuevoFin) {
+		//comprobar que para el dia de la semana esta dentro de 
+		DayOfWeek dia = nuevoInicio.getDayOfWeek();
+		LocalTime horaInicio = nuevoInicio.toLocalTime();
+		LocalTime horaFin = nuevoFin.toLocalTime(); //se supone que un turno termina el mismo dia
+				
+		return this.getHorarios().stream()
+				.filter(h -> h.getDiaDeLaSemana() == dia)
+				.anyMatch(h -> !horaInicio.isBefore(h.getHoraDeInicio()) &&
+						!horaInicio.isAfter(h.getHoraDeCierre()) &&
+						horaFin.isAfter(h.getHoraDeInicio()) &&
+						horaFin.isAfter(h.getHoraDeCierre()));
+	}
+
 	
 }
