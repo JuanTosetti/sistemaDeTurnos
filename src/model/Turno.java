@@ -118,7 +118,7 @@ public class Turno {
 	    		this.fechaFin = this.fechaInicio.plus(this.servicio.getDuracion());
 	    	}
 	    	else {
-	    		throw new IllegalStateException("Fecha invalida"); 
+	    		throw new IllegalStateException("No es posible modificar la fecha de este turno"); 
 	    	}
 	    }
 	    

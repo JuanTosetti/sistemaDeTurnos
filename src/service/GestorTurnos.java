@@ -96,16 +96,22 @@ public class GestorTurnos {
 	}
 	
 	public void modificarTurno(Long idTurno, LocalDateTime nuevoHorario ) {
+		Objects.requireNonNull(nuevoHorario, "La nueva fecha es obligatoria");
+		
+		if (nuevoHorario.isBefore(LocalDateTime.now())) {
+			throw new IllegalArgumentException("No se puede modificar un turno con fecha pasada");
+		}
+		
 		Turno turno = buscarPorId(idTurno);
 		Profesional profesional = turno.getProfesional();
 		Cliente cliente = turno.getCliente();
 		LocalDateTime nuevoFin = nuevoHorario.plus(turno.getServicio().getDuracion());
 		
 		
-		//verificar que el cliente no tenga otro turno
 		if (!profesional.tieneSuperposicion(nuevoHorario, nuevoFin, idTurno) &&
 				!cliente.tieneSuperposicion(nuevoHorario, nuevoFin, idTurno) &&
-				profesional.dentroDelHorario(nuevoHorario, nuevoFin)){
+				profesional.dentroDelHorario(nuevoHorario, nuevoFin) &&
+				turno.turnoActivo()){
 			turno.modificarFecha(nuevoHorario);			
 		}
 		else {

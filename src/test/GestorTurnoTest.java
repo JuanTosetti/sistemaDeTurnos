@@ -99,7 +99,7 @@ class GestorTurnosTest {
     }
     
     @Test
-    void turnoFueraDelHorarioSemanal() {
+    void turnoFueraDelHorarioSemanalDeProfesional() {
     	IllegalStateException ex = assertThrows(IllegalStateException.class, 
     			() -> gestor.crearTurno(proximoLunes(10, 0).minusDays(1), cliente, profesional, servicio2)
     			);
@@ -150,4 +150,106 @@ class GestorTurnosTest {
     	assertEquals("No se puede reservar un turno en el pasado", ex.getMessage());
     }
     
+    @Test
+    void modificarTurnoHorarioValido() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	Turno turno2 = gestor.crearTurno(proximoLunes(11,00), cliente, profesional, servicio);
+    	
+    	gestor.modificarTurno(turno1.getId(), proximoLunes(11,30));
+    	assertEquals(proximoLunes(11,30), turno1.getFechaInicio());
+    	assertEquals(proximoLunes(11, 0), turno2.getFechaInicio());
+    	assertEquals(EstadoTurno.PENDIENTE, turno1.getEstado());
+    }
+    
+    @Test
+    void modificarTurnoOcupadoPorProfesional() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	Turno turno2 = gestor.crearTurno(proximoLunes(11,00), cliente2, profesional, servicio);
+    	
+    	turno2.cambiarEstado(EstadoTurno.CONFIRMADO);
+    	
+    	
+    	IllegalStateException ex = assertThrows(IllegalStateException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), proximoLunes(11,0)));
+    	
+    	assertEquals("No se pudo realizar el cambio de turno", ex.getMessage());	
+    }
+    
+    @Test
+    void modificarTurnoOcupadoPorCliente() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	Turno turno2 = gestor.crearTurno(proximoLunes(11,00), cliente, profesional2, servicio);
+    	
+    	turno2.cambiarEstado(EstadoTurno.CONFIRMADO);
+
+    	IllegalStateException ex = assertThrows(IllegalStateException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), proximoLunes(11,0)));
+    	
+    	assertEquals("No se pudo realizar el cambio de turno", ex.getMessage());	
+    	
+    }
+    
+    @Test
+    void modificarTurnoCancelado() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	turno1.cambiarEstado(EstadoTurno.CANCELADO);
+
+    	IllegalStateException ex = assertThrows(IllegalStateException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), proximoLunes(11,0)));
+    	
+    	assertEquals("No se pudo realizar el cambio de turno", ex.getMessage());	
+    	
+    }
+    
+    @Test
+    void modificarTurnoCompletado() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	turno1.cambiarEstado(EstadoTurno.CONFIRMADO);
+    	turno1.cambiarEstado(EstadoTurno.COMPLETADO);
+
+    	IllegalStateException ex = assertThrows(IllegalStateException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), proximoLunes(11,0)));
+    	assertEquals("No se pudo realizar el cambio de turno" , ex.getMessage());
+    	
+    }
+    
+    @Test
+    void modificarTurnoMismoHorario(){
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	gestor.modificarTurno(turno1.getId(), proximoLunes(10,00));
+    	
+
+    	assertEquals(proximoLunes(10,00), turno1.getFechaInicio());
+    }
+    
+    @Test
+    void modificarFechasPasadas() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), LocalDateTime.now().minusWeeks(1)));
+    	assertEquals("No se puede modificar un turno con fecha pasada" , ex.getMessage());
+    	
+    }
+    
+    @Test
+    void modificarFechaConNull() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	NullPointerException ex = assertThrows(NullPointerException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), null));
+    	assertEquals("La nueva fecha es obligatoria" , ex.getMessage());
+    }
+    
+    @Test
+    void modificarFechaFueraDelHorarioLaboral() {
+    	Turno turno1 = gestor.crearTurno(proximoLunes(10,00), cliente, profesional, servicio);
+    	
+    	IllegalStateException ex = assertThrows(IllegalStateException.class,
+    			() -> gestor.modificarTurno(turno1.getId(), proximoLunes(18,0)));
+    	assertEquals("No se pudo realizar el cambio de turno" , ex.getMessage());
+    }
 }
